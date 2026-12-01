@@ -189,8 +189,6 @@ cd ~/week11
 
 ## Task 1. 이미지 관리
 
-교안 연결: ① 「태그 전략」, 「digest로 확인한 이미지를 고정하기」, 「베이스 이미지 선택과 이미지 크기」, 「멀티 스테이지 빌드」
-
 ### 단계 05: 베이스 이미지 크기와 digest 확인
 
 **명령 05-01: Python 이미지 크기 비교**
@@ -321,8 +319,6 @@ cv11-hello:single    b781a1f9ea19        290MB         78.7MB
 
 ## Task 2. 컨테이너 보안
 
-교안 연결: ② 「USER로 실행 계정을 바꾸고 권한을 확인하기」, 「비밀 정보는 이미지에 넣지 않는다」
-
 ### 단계 07: USER로 실행 계정 바꾸기
 
 ![root 실행과 일반 사용자 실행 비교](images/02-user-final.png)
@@ -430,8 +426,6 @@ sudo docker history --no-trunc cv11-secret:bad | grep PASSWORD
 
 ## Task 3. 자원 제한
 
-교안 연결: ③ 「자원 제한: --memory와 --cpus」
-
 ![메모리 한도 64MiB를 넘으면 OOM Kill로 종료 코드 137](images/04-limits-final.png)
 
 ### 단계 09: 메모리 한도를 넘기면?
@@ -482,8 +476,6 @@ sudo docker run --rm --memory=128m --cpus=0.5 busybox:1.36 \
 > 확인: 종료 코드 137만으로 OOM이라고 단정할 수 있나요? 어떤 커널 기록을 함께 확인했나요?
 
 ## Task 4. 로그·재시작·상태 검사
-
-교안 연결: ④ 「컨테이너 로그의 수집 및 조회」, 「로그 용량 관리」 · ⑤ 「컨테이너의 정지 흐름」, 「운영 목적에 맞는 재시작 정책 선택」, 「HEALTHCHECK」, 「컨테이너 장애 진단 기본 절차」
 
 10주차처럼 방문자 카운터를 `docker` 명령으로 실행하되, 교안에서 배운 **상태 검사·재시작·로그 옵션**을 함께 지정합니다. 이 폴더와 이미지는 Task 5에서 그대로 사용합니다.
 
@@ -757,8 +749,6 @@ sudo docker rm -f cv11-web cv11-redis && sudo docker network rm cv11-net
 이미지 `cv11-web:v1`은 Task 5에서 사용하므로 남깁니다.
 
 ## Task 5. Docker Compose로 배포
-
-교안 연결: ⑥ 「compose.yaml의 항목이 만드는 예시 구성」, 「.env 파일」, 「설정을 확인하고 서비스를 실행하는 흐름」, 「docker compose down VS down -v」, 「앞에서 배운 운영 설정을 compose.yaml로」
 
 Task 4에서 `docker` 명령으로 하나씩 입력한 네트워크·포트·환경 변수·재시작·로그·상태 검사 설정을 `compose.yaml` 하나에 선언합니다.
 
