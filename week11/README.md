@@ -109,7 +109,7 @@ sudo docker pull redis:7.4-alpine
 
 `python:3.12-slim`과 `python:3.12-alpine`은 Task 1의 크기 비교, `alpine:3.23`과 `busybox:1.36`은 멀티 스테이지 빌드, `redis:7.4-alpine`은 방문자 카운터에 사용합니다.
 
-### 단계 04: 포트·MTU 확인과 작업 폴더 준비
+### 단계 04: 컨테이너 중지·MTU 확인과 작업 폴더 준비
 
 이번 실습은 VM의 8080번 포트를 사용합니다.
 
@@ -119,50 +119,40 @@ sudo docker pull redis:7.4-alpine
 sudo docker ps --format '{{.Names}}  {{.Ports}}'
 ```
 
-10주차의 `web`, 7주차의 `cv7-web`이 남아 있으면 8080을 사용할 수 있습니다. 다음 명령은 그중 실행 중인 것만 중지합니다.
+다음 명령은 실습 VM에서 실행 중인 모든 컨테이너를 중지합니다.
 
-**명령 04-02: 이전 주차 컨테이너 중지**
-
-```bash
-for name in web cv7-web; do
-  if [ "$(sudo docker inspect --format '{{.State.Running}}' "$name" 2>/dev/null)" = "true" ]; then
-    sudo docker stop "$name"
-  fi
-done
-```
-
-**명령 04-03: 8080번 포트 확인**
+**명령 04-02: 실행 중인 모든 컨테이너 중지**
 
 ```bash
-sudo ss -ltn | grep -E ':8080\b' || echo "8080 사용 가능"
+sudo docker ps -q | xargs -r sudo docker stop
 ```
 
-`8080 사용 가능`이 나오면 다음으로 진행합니다.
+`docker ps -q`는 실행 중인 컨테이너의 ID만 출력합니다. `xargs -r`은 ID가 있을 때만 `docker stop`을 실행합니다. 컨테이너를 삭제하지는 않습니다.
 
 [8주차에서 설정한 MTU](../week08/README.md#docker-네트워크-mtu-설정)가 유지되고 있는지 확인합니다. Task 4에서 이미지를 빌드할 때 `pip install`이 인터넷에서 패키지를 받으므로 필요합니다.
 
-**명령 04-04: VM 네트워크 MTU 확인**
+**명령 04-03: VM 네트워크 MTU 확인**
 
 ```bash
 ip -o link show ens3
 ```
 
-**명령 04-05: Docker 기본 브리지 MTU 확인**
+**명령 04-04: Docker 기본 브리지 MTU 확인**
 
 ```bash
 ip -o link show docker0
 ```
 
-두 출력의 `mtu`가 모두 **`1442`이면 설정이 완료된 상태**입니다. 아래 접힌 부분은 건너뛰고 **명령 04-09**로 진행합니다.
+두 출력의 `mtu`가 모두 **`1442`이면 설정이 완료된 상태**입니다. 아래 접힌 부분은 건너뛰고 **명령 04-08**로 진행합니다.
 
 <details>
-<summary>Docker 기본 브리지의 MTU가 1442가 아닐 때만 펼치기 — 명령 04-06~04-08</summary>
+<summary>Docker 기본 브리지의 MTU가 1442가 아닐 때만 펼치기 — 명령 04-05~04-07</summary>
 
 VM의 `ens3`가 `1442`인데 `docker0`의 값이 다르면 아래 명령을 실행합니다. `ens3`도 `1442`가 아니라면 먼저 담당 교수에게 VM 네트워크 설정을 확인합니다.
 
 8주차와 동일하게 Docker 설정 파일을 작성하고 MTU 값을 `1442`로 설정합니다. 아래 명령은 기존 파일 내용을 덮어씁니다.
 
-**명령 04-06: Docker 기본 브리지 MTU 설정**
+**명령 04-05: Docker 기본 브리지 MTU 설정**
 
 ```bash
 sudo mkdir -p /etc/docker
@@ -173,29 +163,29 @@ sudo tee /etc/docker/daemon.json > /dev/null <<'EOF'
 EOF
 ```
 
-**명령 04-07: Docker 재시작**
+**명령 04-06: Docker 재시작**
 
 ```bash
 sudo systemctl restart docker
 ```
 
-**명령 04-08: 적용된 Docker MTU 확인**
+**명령 04-07: 적용된 Docker MTU 확인**
 
 ```bash
 ip -o link show docker0
 ```
 
-출력의 `mtu 1442`를 확인한 뒤 **명령 04-09**로 진행합니다.
+출력의 `mtu 1442`를 확인한 뒤 **명령 04-08**로 진행합니다.
 
 </details>
 
-**명령 04-09: 실습 폴더 만들기**
+**명령 04-08: 실습 폴더 만들기**
 
 ```bash
 mkdir -p ~/week11/multistage ~/week11/user ~/week11/secret
 ```
 
-**명령 04-10: 실습 폴더로 이동**
+**명령 04-09: 실습 폴더로 이동**
 
 ```bash
 cd ~/week11
