@@ -855,7 +855,7 @@ curl -fsS http://127.0.0.1:8080/
 **명령 16-03: web에 전달된 환경 변수 확인**
 
 ```bash
-sudo docker compose exec -T web python -c 'import os; print("APP_PORT =", os.getenv("APP_PORT")); print("REDIS_HOST =", os.getenv("REDIS_HOST"))'
+sudo docker compose exec web python -c 'import os; print("APP_PORT =", os.getenv("APP_PORT")); print("REDIS_HOST =", os.getenv("REDIS_HOST"))'
 ```
 
 예상 출력은 `APP_PORT = None`, `REDIS_HOST = redis-db`입니다. `.env`는 Compose 설정의 빈칸을 채우는 데만 쓰였고, 컨테이너에는 `environment`에 적은 값만 전달됩니다.
