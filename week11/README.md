@@ -417,6 +417,8 @@ sudo docker build -t cv11-secret:bad .
 
 **명령 08-04: 이미지 설정과 빌드 기록에서 비밀번호 찾기**
 
+`docker history`는 **Docker 이미지의 레이어 구성, 생성 명령어 및 각 레이어의 크기를 확인하는 명령어**입니다.
+
 ```bash
 sudo docker image inspect -f '{{json .Config.Env}}' cv11-secret:bad
 sudo docker history --no-trunc cv11-secret:bad | grep PASSWORD
