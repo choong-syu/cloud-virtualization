@@ -219,6 +219,14 @@ sudo docker image inspect -f '{{index .RepoDigests 0}}' python:3.12-slim
 
 예상 출력의 형태: `python@sha256:…` (64자리 값). 태그는 나중에 다른 이미지를 가리킬 수 있지만, 이 전체 참조는 확인한 이미지 내용 그대로를 가리킵니다. `docker pull`이나 Dockerfile의 `FROM`에 이 값을 그대로 쓰면 같은 이미지로 고정됩니다.
 
+**명령 05-03: 확인한 digest로 이미지 받기**
+
+```bash
+sudo docker pull "$(sudo docker image inspect -f '{{index .RepoDigests 0}}' python:3.12-slim)"
+```
+
+`$(...)`는 명령 05-02에서 확인한 전체 digest 참조를 `docker pull`에 전달합니다. 태그가 가리키는 최신 이미지가 아니라 **현재 로컬 이미지에서 확인한 digest의 이미지**를 받습니다. 이미 같은 이미지가 있으므로 최신 상태라는 메시지가 나올 수 있습니다.
+
 ### 단계 06: 멀티 스테이지 빌드로 이미지 크기 줄이기
 
 ![멀티 스테이지 빌드: 1단계에서 컴파일하고 2단계에는 결과물만 복사](images/01-multistage-final.png)
