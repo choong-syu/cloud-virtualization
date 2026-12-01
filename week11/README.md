@@ -745,10 +745,10 @@ sudo docker ps -a
 **명령 14-05: Task 4 컨테이너와 네트워크 삭제**
 
 ```bash
-sudo docker rm -f cv11-web cv11-redis && sudo docker network rm cv11-net
+sudo docker rm -f -v cv11-web cv11-redis && sudo docker network rm cv11-net
 ```
 
-이미지 `cv11-web:v1`은 Task 5에서 사용하므로 남깁니다.
+`-v`로 Redis의 `/data`에 자동 생성된 익명 볼륨도 함께 삭제합니다. Named Volume은 이 옵션으로 삭제되지 않습니다. 이미지 `cv11-web:v1`은 Task 5에서 사용하므로 남깁니다.
 
 ## Task 5. Docker Compose로 배포
 
@@ -758,7 +758,7 @@ Task 4에서 `docker` 명령으로 하나씩 입력한 네트워크·포트·환
 
 ### 단계 15: 앞의 실행 옵션을 compose.yaml로 옮기기
 
-| Task 4의 docker 명령 | compose.yaml |
+| Task 4의 실행·확인 | compose.yaml |
 | --- | --- |
 | `network create cv11-net` | 생략 — 프로젝트 기본 네트워크 자동 생성 |
 | `-p 127.0.0.1:8080:5000` | `ports:` (포트 번호는 `.env`에서 치환) |
@@ -766,7 +766,9 @@ Task 4에서 `docker` 명령으로 하나씩 입력한 네트워크·포트·환
 | `--restart on-failure` | `restart: on-failure` |
 | `--log-opt max-size=10m …` | `logging:` |
 | `--health-cmd …` | `healthcheck:` |
-| Redis가 healthy인지 보고 web 실행 | `depends_on: … condition: service_healthy` |
+| web 실행 후 Redis 상태 확인 | `depends_on: … condition: service_healthy` — Redis 준비 완료 후 web 시작 |
+
+Task 4에서는 실행 후 상태를 확인했습니다. Compose에서는 Redis가 `healthy`가 될 때까지 기다린 뒤 web을 시작하도록 설정합니다.
 
 **명령 15-01: 프로젝트 폴더 확인**
 
@@ -852,7 +854,7 @@ curl -fsS http://127.0.0.1:8080/
 
 예상 응답: `방문 횟수: 1` — 새 볼륨에서 시작했습니다. 연결 오류가 나면 잠시 후 다시 실행합니다.
 
-![.env는 포트 치환에 사용되고 environment는 web 프로세스에 값을 전달](images/12-env-port.png)
+![APP_PORT=8080은 포트 설정을 채우고 REDIS_HOST=redis-db는 web 프로세스에 전달](images/12-env-values-8080.png)
 
 **명령 16-03: web에 전달된 환경 변수 확인**
 
@@ -860,7 +862,7 @@ curl -fsS http://127.0.0.1:8080/
 sudo docker compose exec web python -c 'import os; print("APP_PORT =", os.getenv("APP_PORT")); print("REDIS_HOST =", os.getenv("REDIS_HOST"))'
 ```
 
-예상 출력은 `APP_PORT = None`, `REDIS_HOST = redis-db`입니다. `.env`는 Compose 설정의 빈칸을 채우는 데만 쓰였고, 컨테이너에는 `environment`에 적은 값만 전달됩니다.
+예상 출력은 `APP_PORT = None`, `REDIS_HOST = redis-db`입니다. 이번 설정에서 `.env`의 `APP_PORT`는 호스트 포트를 `8080`으로 채우는 데 쓰이고, web의 환경 변수로 자동 전달되지는 않습니다. `REDIS_HOST`는 `environment`에 지정했으므로 web 프로세스에서 읽을 수 있습니다.
 
 **명령 16-04: 서비스 이름으로 로그 확인**
 
@@ -872,7 +874,7 @@ Task 4의 `docker logs 컨테이너이름` 대신 서비스 이름 `web`으로 �
 
 ### 단계 17: down 후에도 데이터가 남을까?
 
-![down은 볼륨을 유지해 카운터가 이어지고 down -v는 볼륨까지 삭제해 1부터 시작](images/13-volume-lifecycle.png)
+![방문 횟수 1에서 down 후 볼륨이 유지되고 다시 배포해 방문하면 2로 이어짐](images/13-volume-persistence-1-to-2.png)
 
 **명령 17-01: 서비스 내리기**
 
@@ -898,7 +900,7 @@ sudo docker compose up -d && sleep 5 && curl -fsS http://127.0.0.1:8080/
 
 예상 응답: `방문 횟수: 2` — 컨테이너는 새로 만들어졌지만 볼륨의 값이 이어졌습니다. 연결 오류가 나면 `curl -fsS http://127.0.0.1:8080/`만 다시 실행합니다.
 
-`down -v`는 볼륨까지 삭제해 방문 수가 1부터 다시 시작합니다. 다음 정리 단계에서 사용합니다.
+다음 정리 단계의 `down -v`는 볼륨과 그 안의 방문 데이터를 함께 삭제합니다.
 
 > 확인: Task 4에서 여러 줄로 입력한 실행 옵션이 compose.yaml의 어느 항목이 되었나요?
 
