@@ -882,7 +882,7 @@ sudo docker image rm cv11-web:v1 cv11-hello:single cv11-hello:multi cv11-user:v1
 | 증상 | 확인할 것 |
 | --- | --- |
 | `'compose' is not a docker command` | 명령 02-02의 Compose 설치 |
-| `port is already allocated` | 명령 04-01~04-03에서 8080 점유 확인. Task 4 컨테이너가 남았다면 명령 14-05 실행 |
+| `port is already allocated` | 명령 04-01~04-02에서 실행 중인 컨테이너 확인·중지. Task 4 컨테이너가 남았다면 명령 14-05 실행. 계속 충돌하면 `sudo ss -ltnp 'sport = :8080'`으로 호스트 프로그램의 점유 확인 |
 | `container name … is already in use` | 같은 명령을 두 번 실행한 경우. `sudo docker rm -f 이름`으로 삭제 후 다시 실행 |
 | `network with name cv11-net already exists` | 명령 12-01을 다시 실행한 경우이므로 그대로 진행 |
 | 명령 09-01에서 `allocated` 출력 | `--memory=64m` 확인. 정확히 입력했다면 담당 교수에게 확인 |
