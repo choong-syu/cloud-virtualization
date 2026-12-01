@@ -574,7 +574,7 @@ sudo docker network create cv11-net
 
 ```bash
 sudo docker run --rm redis:7.4-alpine \
-  sh -c 'redis-server --daemonize yes && redis-cli ping'
+  sh -c 'redis-server --daemonize yes --logfile /dev/null && redis-cli ping'
 ```
 
 예상 출력:
@@ -583,7 +583,7 @@ sudo docker run --rm redis:7.4-alpine \
 PONG
 ```
 
-`PONG`은 Redis 서버가 요청에 응답하고 있다는 뜻입니다. 확인 후 임시 컨테이너는 자동으로 삭제됩니다. 다음 명령에서는 이 응답을 상태 검사에 사용합니다.
+`--logfile /dev/null`은 임시 Redis 서버의 로그를 표시하지 않도록 합니다. `PONG`은 Redis 서버가 요청에 응답하고 있다는 뜻입니다. 확인 후 임시 컨테이너는 자동으로 삭제됩니다. 다음 명령에서는 이 응답을 상태 검사에 사용합니다.
 
 **명령 12-03: 상태 검사를 지정해 Redis 실행**
 
