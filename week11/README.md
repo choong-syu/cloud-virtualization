@@ -925,7 +925,21 @@ cd ~/week11 && sudo docker compose down -v
 
 컨테이너·네트워크와 `week11_cv11-redis-data` 볼륨이 삭제됩니다. 방문 데이터도 함께 사라집니다.
 
-**명령 18-02: 실습에서 빌드한 이미지 삭제**
+**명령 18-02: 볼륨 삭제 확인**
+
+```bash
+sudo docker volume ls --filter name=week11_cv11-redis-data
+```
+
+예상 출력:
+
+```text
+DRIVER    VOLUME NAME
+```
+
+제목 행만 출력되고 `week11_cv11-redis-data`가 목록에 없으면 볼륨이 삭제된 것입니다.
+
+**명령 18-03: 실습에서 빌드한 이미지 삭제**
 
 ```bash
 sudo docker image rm cv11-web:v1 cv11-hello:single cv11-hello:multi cv11-user:v1 cv11-secret:bad
