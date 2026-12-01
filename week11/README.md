@@ -816,11 +816,13 @@ YAML
 
 **명령 15-04: .env 값이 채워진 최종 설정 확인**
 
+`sudo docker compose config`는 **Compose 파일을 해석하여 실제 적용할 최종 설정을 출력하는 명령**입니다.
+
 ```bash
-sudo docker compose config | grep published
+sudo docker compose config
 ```
 
-예상 출력: `published: "8080"` — `config`는 파일만 확인하고 아무것도 만들지 않습니다.
+출력된 전체 설정에서 `published: "8080"`을 찾아 `.env`의 포트 값이 반영되었는지 확인합니다. 이 명령은 컨테이너를 생성하거나 실행하지 않습니다.
 
 **명령 15-05: 배포**
 
