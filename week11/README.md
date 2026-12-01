@@ -685,6 +685,23 @@ json-file
 
 기본 드라이버 `json-file`은 크기 제한이 없지만, 이 컨테이너의 로그는 10MB 파일 3개(약 30MB)를 넘지 않습니다.
 
+**명령 13-03: 실제 로그 파일 경로와 크기 확인**
+
+```bash
+ci_log_path=$(sudo docker inspect -f '{{.LogPath}}' cv11-web) &&
+sudo ls -lh "$ci_log_path"
+```
+
+Docker가 사용하는 실제 로그 파일의 경로와 현재 크기를 확인합니다. 처음부터 10MB 파일이나 파일 3개가 생성되는 것은 아닙니다.
+
+**명령 13-04: 실제 로그 파일의 최근 3줄 확인**
+
+```bash
+sudo tail -n 3 "$ci_log_path"
+```
+
+각 줄에서 로그 메시지(`log`), 출력 종류(`stream`), 기록 시간(`time`)을 확인합니다.
+
 ### 단계 14: 오류 종료와 직접 정지 비교
 
 ![web의 crash 요청이 주 프로세스를 exit 1로 종료시키고 Engine이 같은 컨테이너를 재시작](images/07-crash.png)
