@@ -568,7 +568,24 @@ sudo docker build -t cv11-web:v1 .
 sudo docker network create cv11-net
 ```
 
-**명령 12-02: 상태 검사를 지정해 Redis 실행**
+**명령 12-02: Redis의 PING 응답 확인**
+
+임시 컨테이너 안에서 Redis 서버를 실행한 뒤 `redis-cli ping`으로 응답을 확인합니다.
+
+```bash
+sudo docker run --rm redis:7.4-alpine \
+  sh -c 'redis-server --daemonize yes && redis-cli ping'
+```
+
+예상 출력:
+
+```text
+PONG
+```
+
+`PONG`은 Redis 서버가 요청에 응답하고 있다는 뜻입니다. 확인 후 임시 컨테이너는 자동으로 삭제됩니다. 다음 명령에서는 이 응답을 상태 검사에 사용합니다.
+
+**명령 12-03: 상태 검사를 지정해 Redis 실행**
 
 ```bash
 sudo docker run -d --name cv11-redis --network cv11-net \
@@ -579,7 +596,7 @@ sudo docker run -d --name cv11-redis --network cv11-net \
 
 `--health-cmd`의 명령이 2초마다 컨테이너 안에서 실행되고, 종료 코드가 0이면 healthy입니다.
 
-**명령 12-03: 재시작 정책과 로그 로테이션을 지정해 web 실행**
+**명령 12-04: 재시작 정책과 로그 로테이션을 지정해 web 실행**
 
 ```bash
 sudo docker run -d --name cv11-web --network cv11-net \
@@ -589,7 +606,7 @@ sudo docker run -d --name cv11-web --network cv11-net \
   cv11-web:v1
 ```
 
-**명령 12-04: 상태 확인**
+**명령 12-05: 상태 확인**
 
 Redis의 첫 검사가 끝나도록 **약 5초 기다린 뒤** 실행합니다.
 
@@ -611,7 +628,7 @@ cv11-redis   Up 8 seconds (healthy)
 
 검사 결과는 **상태 표시**에 쓰입니다. 단독 Docker에서는 unhealthy가 되어도 컨테이너를 자동으로 재시작하지 않습니다.
 
-**명령 12-05: 방문**
+**명령 12-06: 방문**
 
 ```bash
 curl -fsS http://127.0.0.1:8080/
@@ -889,7 +906,7 @@ sudo docker image rm cv11-web:v1 cv11-hello:single cv11-hello:multi cv11-user:v1
 | `container name … is already in use` | 같은 명령을 두 번 실행한 경우. `sudo docker rm -f 이름`으로 삭제 후 다시 실행 |
 | `network with name cv11-net already exists` | 명령 12-01을 다시 실행한 경우이므로 그대로 진행 |
 | 명령 09-01에서 `allocated` 출력 | `--memory=64m` 확인. 정확히 입력했다면 담당 교수에게 확인 |
-| `(health: starting)`이 계속 보임 | 몇 초 기다린 뒤 명령 12-04 재실행 |
+| `(health: starting)`이 계속 보임 | 몇 초 기다린 뒤 명령 12-05 재실행 |
 | curl 연결 오류·HTTP 500 | 기동 직후면 잠시 후 재실행. 계속되면 `sudo docker logs --tail 20 cv11-web` 또는 `sudo docker compose logs --tail 20` 확인 |
 | `no configuration file provided` | `cd ~/week11`로 이동 |
 | 빌드 중 패키지 다운로드 실패 | 준비 단계의 MTU와 VM의 인터넷 연결 확인 |
