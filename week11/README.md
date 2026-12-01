@@ -453,34 +453,13 @@ echo $?
 
 예상 출력: `137` — 128 + 9(SIGKILL), 즉 강제로 종료되었다는 뜻입니다.
 
-**명령 09-03: 종료 원인 확인**
-
-```bash
-sudo docker inspect -f 'ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}' cv11-oom
-```
-
-예상 출력: `ExitCode=137 OOMKilled=true` — 메모리 한도 초과로 커널이 종료시켰습니다.
-
-<details>
-<summary>OOMKilled=false로 나올 때만 펼치기 — 커널의 OOM 기록 확인</summary>
-
-이 VM에서는 실제 메모리 초과 종료인데도 `false`가 표시되는 경우가 있습니다. 같은 컨테이너의 커널 기록을 확인합니다.
-
-**명령 09-04: 같은 컨테이너의 메모리 초과 기록 확인**
+**명령 09-03: 컨테이너의 커널 OOM 기록 확인**
 
 ```bash
 sudo journalctl -k -b --no-pager | grep -F "$(sudo docker inspect -f '{{.Id}}' cv11-oom)" | grep 'oom-kill:'
 ```
 
-`constraint=CONSTRAINT_MEMCG`가 포함된 줄이 보이면 cgroup의 메모리 한도로 종료된 것입니다. 출력이 없으면 담당 교수에게 확인합니다.
-
-</details>
-
-**명령 09-05: 실험 컨테이너 삭제**
-
-```bash
-sudo docker rm cv11-oom
-```
+해당 컨테이너의 기록에 `constraint=CONSTRAINT_MEMCG`가 보이면 **cgroup의 메모리 한도 초과로 OOM 종료된 것**입니다. 종료 코드 `137`만으로는 OOM을 단정할 수 없으며, 기록이 없으면 이 명령만으로 원인을 확인할 수 없습니다.
 
 ### 단계 10: 한도는 cgroup 파일에 기록될까?
 
@@ -500,7 +479,7 @@ sudo docker run --rm --memory=128m --cpus=0.5 busybox:1.36 \
 
 `134217728`은 128MiB이고, `50000 100000`은 0.1초마다 0.05초만 CPU를 쓸 수 있다는 뜻, 즉 CPU 0.5개입니다. Docker 옵션이 4주차에 직접 쓴 cgroup 파일과 같은 곳에 기록됩니다.
 
-> 확인: 종료 코드 137만으로 OOM이라고 단정할 수 있나요? 어떤 값을 함께 확인했나요?
+> 확인: 종료 코드 137만으로 OOM이라고 단정할 수 있나요? 어떤 커널 기록을 함께 확인했나요?
 
 ## Task 4. 로그·재시작·상태 검사
 
