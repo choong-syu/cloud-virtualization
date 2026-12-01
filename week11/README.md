@@ -736,13 +736,13 @@ time sudo docker stop -t 10 cv11-web
 
 `-t 10`은 SIGKILL을 보내기 전에 기다릴 시간(초)으로, 교안의 기본값 10초를 그대로 적은 것입니다. 출력의 `real`이 약 10초입니다. Docker는 먼저 SIGTERM으로 종료를 요청했지만, 이 앱이 10초 안에 끝나지 않아 SIGKILL로 강제 종료했습니다.
 
-**명령 14-04: 종료 코드와 재시작 여부 확인**
+**명령 14-04: 실행 중인 컨테이너 목록 확인**
 
 ```bash
-sudo docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} restarts={{.RestartCount}}' cv11-web
+sudo docker ps
 ```
 
-예상 출력: `status=exited exit=137 restarts=1` — 종료 코드는 128 + 9(SIGKILL)이고, 직접 정지한 컨테이너는 `on-failure`여도 다시 시작하지 않습니다.
+`cv11-web`이 목록에 나타나지 않는 것을 확인합니다. `docker ps`는 실행 중인 컨테이너만 보여 주며, 직접 정지한 `cv11-web`은 `on-failure` 정책이 있어도 자동으로 다시 시작하지 않습니다.
 
 > 확인: 명령 14-01과 14-03은 모두 web을 멈췄는데, 한쪽만 자동으로 다시 시작한 이유는 무엇인가요?
 
