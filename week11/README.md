@@ -131,28 +131,22 @@ sudo docker ps -q | xargs -r sudo docker stop
 
 [8주차에서 설정한 MTU](../week08/README.md#docker-네트워크-mtu-설정)가 유지되고 있는지 확인합니다. Task 4에서 이미지를 빌드할 때 `pip install`이 인터넷에서 패키지를 받으므로 필요합니다.
 
-**명령 04-03: VM 네트워크 MTU 확인**
+**명령 04-03: VM 네트워크와 Docker 기본 브리지 MTU 확인**
 
 ```bash
-ip -o link show ens3
+ip -o link show | awk '$2 == "ens3:" || $2 == "docker0:"'
 ```
 
-**명령 04-04: Docker 기본 브리지 MTU 확인**
-
-```bash
-ip -o link show docker0
-```
-
-두 출력의 `mtu`가 모두 **`1442`이면 설정이 완료된 상태**입니다. 아래 접힌 부분은 건너뛰고 **명령 04-08**로 진행합니다.
+`ens3`와 `docker0` 두 줄이 표시되고, 두 줄의 `mtu`가 모두 **`1442`이면 설정이 완료된 상태**입니다. 아래 접힌 부분은 건너뛰고 **명령 04-07**로 진행합니다.
 
 <details>
-<summary>Docker 기본 브리지의 MTU가 1442가 아닐 때만 펼치기 — 명령 04-05~04-07</summary>
+<summary>Docker 기본 브리지의 MTU가 1442가 아닐 때만 펼치기 — 명령 04-04~04-06</summary>
 
 VM의 `ens3`가 `1442`인데 `docker0`의 값이 다르면 아래 명령을 실행합니다. `ens3`도 `1442`가 아니라면 먼저 담당 교수에게 VM 네트워크 설정을 확인합니다.
 
 8주차와 동일하게 Docker 설정 파일을 작성하고 MTU 값을 `1442`로 설정합니다. 아래 명령은 기존 파일 내용을 덮어씁니다.
 
-**명령 04-05: Docker 기본 브리지 MTU 설정**
+**명령 04-04: Docker 기본 브리지 MTU 설정**
 
 ```bash
 sudo mkdir -p /etc/docker
@@ -163,29 +157,29 @@ sudo tee /etc/docker/daemon.json > /dev/null <<'EOF'
 EOF
 ```
 
-**명령 04-06: Docker 재시작**
+**명령 04-05: Docker 재시작**
 
 ```bash
 sudo systemctl restart docker
 ```
 
-**명령 04-07: 적용된 Docker MTU 확인**
+**명령 04-06: 적용된 Docker MTU 확인**
 
 ```bash
 ip -o link show docker0
 ```
 
-출력의 `mtu 1442`를 확인한 뒤 **명령 04-08**로 진행합니다.
+출력의 `mtu 1442`를 확인한 뒤 **명령 04-07**로 진행합니다.
 
 </details>
 
-**명령 04-08: 실습 폴더 만들기**
+**명령 04-07: 실습 폴더 만들기**
 
 ```bash
 mkdir -p ~/week11/multistage ~/week11/user ~/week11/secret
 ```
 
-**명령 04-09: 실습 폴더로 이동**
+**명령 04-08: 실습 폴더로 이동**
 
 ```bash
 cd ~/week11
