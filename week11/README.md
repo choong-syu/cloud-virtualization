@@ -333,7 +333,25 @@ cv11-hello:single    b781a1f9ea19        290MB         78.7MB
 cd ~/week11/user
 ```
 
-**명령 07-02: USER를 지정한 Dockerfile 작성**
+**명령 07-02: 기본 이미지의 root 실행 계정 확인**
+
+```bash
+sudo docker run --rm python:3.12-slim id
+```
+
+예상 출력: `uid=0(root) gid=0(root) groups=0(root)`
+
+기본 이미지에서 실행되는 프로세스가 root임을 확인합니다. 호스트에서 붙인 `sudo`는 Docker 실행 권한을 위한 것이며, 컨테이너 내부의 실행 계정은 이미지의 USER 설정 또는 `docker run --user`로 결정됩니다.
+
+**명령 07-03: root로 시스템 폴더에 파일 만들기 — 성공 확인**
+
+```bash
+sudo docker run --rm python:3.12-slim sh -c 'touch /etc/test && ls -l /etc/test'
+```
+
+`/etc/test` 파일이 생성되고 소유자가 `root`인 파일 정보가 표시됩니다. 뒤의 일반 사용자 이미지에서도 같은 `touch /etc/test`를 실행하여 결과를 비교합니다. 이 파일은 컨테이너 내부에만 생성되며, `--rm`으로 컨테이너가 종료될 때 함께 사라집니다.
+
+**명령 07-04: USER를 지정한 Dockerfile 작성**
 
 ```bash
 cat > Dockerfile <<'EOF'
@@ -345,13 +363,13 @@ CMD ["id"]
 EOF
 ```
 
-**명령 07-03: 이미지 빌드**
+**명령 07-05: 이미지 빌드**
 
 ```bash
 sudo docker build -t cv11-user:v1 .
 ```
 
-**명령 07-04: 실행 계정 확인**
+**명령 07-06: 실행 계정 확인**
 
 ```bash
 sudo docker run --rm cv11-user:v1
@@ -359,7 +377,7 @@ sudo docker run --rm cv11-user:v1
 
 예상 출력: `uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)` — USER를 지정하지 않은 `python:3.12-slim`은 root(uid 0)로 실행됩니다.
 
-**명령 07-05: 시스템 폴더에 파일 만들기 — 의도한 오류**
+**명령 07-07: 시스템 폴더에 파일 만들기 — 의도한 오류**
 
 ```bash
 sudo docker run --rm cv11-user:v1 touch /etc/test
