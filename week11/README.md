@@ -310,10 +310,12 @@ sudo docker image ls cv11-hello
 예상 출력의 형태:
 
 ```text
-IMAGE               …   DISK USAGE   …
-cv11-hello:multi        6.89MB
-cv11-hello:single        290MB
+IMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA
+cv11-hello:multi     9ec138ccc461       6.89MB         2.24MB
+cv11-hello:single    b781a1f9ea19        290MB         78.7MB
 ```
+
+위 수치는 실제 실습 출력 예시입니다. 이미지 ID와 크기는 베이스 이미지 및 빌드 시점에 따라 달라질 수 있습니다.
 
 > 확인: 같은 프로그램인데 크기가 크게 다른 이유를, 최종 이미지에 남은 파일(컴파일러 유무)로 설명해 봅니다.
 
