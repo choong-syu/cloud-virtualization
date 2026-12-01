@@ -714,13 +714,19 @@ curl -fsS http://127.0.0.1:8080/crash
 
 예상 출력: `curl: (52) Empty reply from server`. **한 번만 호출하고 약 3초 기다립니다.**
 
-**명령 14-02: 재시작 횟수 확인**
+**명령 14-02: 재시작 횟수와 재시작 후 경과 시간 확인**
 
 ```bash
 sudo docker inspect -f 'status={{.State.Status}} restarts={{.RestartCount}}' cv11-web
 ```
 
 예상 출력: `status=running restarts=1` — 오류로 종료되자 `on-failure` 정책에 따라 Docker가 같은 컨테이너를 다시 시작했습니다.
+
+```bash
+sudo docker ps
+```
+
+`cv11-web` 행의 `STATUS`를 확인합니다. `Up 3 seconds`처럼 표시되면 **최근 시작(이번에는 자동 재시작) 이후 약 3초가 지났다는 뜻**입니다. 실행 시점에 따라 표시되는 시간은 달라집니다. `CREATED`는 컨테이너를 처음 생성한 시점이므로 재시작 시점을 확인할 때는 `STATUS`를 봅니다.
 
 **명령 14-03: 이번에는 관리자가 직접 정지**
 
